@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "source_video_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "coordinate_system": "normalized_schematic_xy",
+  "not_a_measured_floorplan": true,
+  "candidates": [
+    {
+      "id": "wall-1",
+      "kind": "wall",
+      "x1": 0.1,
+      "y1": 0.2,
+      "x2": 0.8,
+      "y2": 0.2,
+      "source_frames": [
+        12,
+        30
+      ],
+      "note": "Sentetik elle yerleştirilmiş örnek; otomatik algılama değildir."
+    }
+  ]
+}

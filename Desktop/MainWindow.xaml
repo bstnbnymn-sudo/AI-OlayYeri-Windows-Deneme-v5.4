@@ -1,0 +1,92 @@
+<Window x:Class="AIOlayYeri.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="AI Olay Yeri Kroki • v5.4" Width="1250" Height="780" MinWidth="850" MinHeight="560" Background="#111827" Foreground="#F3F4F6" FontFamily="Segoe UI">
+ <Window.Resources>
+  <Style TargetType="Button"><Setter Property="Background" Value="#2563EB"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="13,9"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E5E7EB"/></Style>
+ </Window.Resources>
+ <DockPanel Margin="20">
+  <StackPanel DockPanel.Dock="Top">
+   <TextBlock Text="AI OLAY YERİ KROKİ" FontSize="25" FontWeight="Bold"/>
+   <TextBlock Text="Yerel çalışma • 2B Kroki Editörü • v5.4" Foreground="#93C5FD" Margin="0,3,0,18"/>
+   <WrapPanel>
+    <Button Content="Video Seç" Click="ChooseVideo_Click"/>
+    <Button x:Name="AnalyzeButton" Content="Videoyu Analiz Et" Click="Analyze_Click"/>
+    <Button Content="Analizi İptal Et" Click="CancelAnalysis_Click"/>
+    <Button Content="Oynat" Click="Play_Click"/>
+    <Button Content="Duraklat" Click="Pause_Click"/>
+    <Button Content="Durdur" Click="Stop_Click"/>
+    <Button Content="Duvar Çiz" Click="WallMode_Click"/>
+    <Button Content="Seç / Taşı" Click="SelectMode_Click"/>
+    <Button Content="Seçileni Sil" Click="DeleteSelected_Click"/>
+    <Button Content="Duvar Ucunu Düzenle" Click="EndpointMode_Click"/>
+    <TextBlock Text="Yakınlaştır" VerticalAlignment="Center" Margin="6,0"/><Slider x:Name="ZoomSlider" Minimum="1" Maximum="3" Value="1" Width="115" TickFrequency="0.25" IsSnapToTickEnabled="True" ValueChanged="ZoomSlider_ValueChanged" VerticalAlignment="Center" Margin="0,0,12,8"/><Button Content="%100" Click="ResetZoom_Click"/><CheckBox x:Name="ShowDoorSwing" Content="Kapı açılış yayları (şematik)" IsChecked="True" Checked="SwingToggle_Changed" Unchecked="SwingToggle_Changed" Margin="6,8,12,0"/><CheckBox x:Name="SnapToGrid" Content="Izgaraya Hizala" IsChecked="False" Margin="6,8,12,0"/>
+    <Button Content="İşaret Ekle" Click="MarkerMode_Click"/>
+    <Button Content="Duvara Kapı Boşluğu Aç" Click="OpeningMode_Click"/>
+    <Button Content="Kapı Konumlandır" Click="DoorMode_Click"/>
+    <Button Content="Geri Al" Click="Undo_Click"/>
+    <Button Content="Temizle" Click="Clear_Click"/>
+    <Button Content="Kare İşaretlerini İçe Aktar" Click="ImportAnnotations_Click"/>
+    <Button Content="Onaylı Kroki Adaylarını İçe Aktar" Click="ImportApprovedCandidates_Click"/>
+    <Button Content="Projeyi Kaydet (.aiok / JSON)" Click="Save_Click"/>
+    <Button Content="Proje Aç (.aiok / JSON)" Click="Load_Click"/>
+    <Button Content="PNG Dışa Aktar" Click="Export_Click"/>
+   </WrapPanel>
+  </StackPanel>
+  <StatusBar DockPanel.Dock="Bottom" Background="#1F2937" Foreground="White"><StatusBarItem><TextBlock x:Name="StatusText" Text="Hazır • Duvar çizmek için başlangıç ve bitiş noktalarına tıklayın."/></StatusBarItem></StatusBar>
+  <Grid Margin="0,12,0,12">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Background="#1F2937" CornerRadius="10" Padding="16" Margin="0,0,12,0">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+     <TextBlock Text="DONANIM" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+     <TextBlock x:Name="HardwareText" TextWrapping="Wrap" Margin="0,0,0,18"/>
+     <TextBlock Text="VİDEO" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+     <TextBlock x:Name="VideoText" Text="Video seçilmedi" TextWrapping="Wrap"/>
+     <TextBlock Text="KAMERA KALİBRASYONU (isteğe bağlı)" FontWeight="Bold" Margin="0,15,0,6"/>
+     <TextBlock Text="fx, fy, cx, cy: Analiz edilen (en fazla 960 px genişlikteki) kare koordinatlarında piksel cinsinden. Kaynak videonun değerlerini doğrudan girmeyin." TextWrapping="Wrap" Foreground="#9CA3AF"/>
+     <UniformGrid Columns="2" Margin="0,8,0,8">
+      <TextBox x:Name="FxInput" ToolTip="fx" Margin="2" Padding="5"/>
+      <TextBox x:Name="FyInput" ToolTip="fy" Margin="2" Padding="5"/>
+      <TextBox x:Name="CxInput" ToolTip="cx" Margin="2" Padding="5"/>
+      <TextBox x:Name="CyInput" ToolTip="cy" Margin="2" Padding="5"/>
+     </UniformGrid>
+     <TextBlock Text="Sıra: fx, fy, cx, cy. Boş bırakırsanız kalibrasyonsuz analiz yapılır." TextWrapping="Wrap" Foreground="#9CA3AF"/>
+     <Button Content="Son analiz raporunu aç" Click="OpenAnalysis_Click" Margin="0,8,0,8"/>
+     <Button Content="Kare inceleme ve işaretleme" Click="OpenReview_Click" Margin="0,0,0,8"/>
+     <CheckBox x:Name="SpatialMemoryEnabled" Content="Mekânsal hafıza (isteğe bağlı)" IsChecked="False" Margin="0,8,0,8" Foreground="White"/>
+     <Button x:Name="RevisitButton" Content="Geri Dönüş Adaylarını İncele" Click="Revisit_Click" Margin="0,0,0,8"/>
+     <Button x:Name="ImportRevisitButton" Content="Geri Dönüş Kararlarını İçe Aktar" Click="ImportRevisit_Click" Margin="0,0,0,8"/>
+     <TextBlock Text="KAPI BİRLEŞTİRME (onay gerektirir)" FontWeight="Bold" Margin="0,12,0,6"/>
+     <Button Content="Onaylı Kapıları Birleştir" Click="MergeDoors_Click" Margin="0,0,0,6"/>
+     <Button Content="Son Birleştirmeyi Geri Al" Click="UndoDoorMerge_Click" Margin="0,0,0,6"/>
+     <Button Content="Mekân Grafiğini Uygulamada Göster" Click="ShowGraph_Click" Margin="0,0,0,6"/>
+     <Button Content="Kroki Editörüne Dön" Click="ShowSketch_Click" Margin="0,0,0,6"/>
+     <Button Content="Krokide Kullanılacak Kapıları Yükle" Click="LoadDoors_Click" Margin="0,0,0,6"/>
+     <ComboBox x:Name="DoorChoice" Background="#334155" Foreground="White" Margin="0,0,8,8" ToolTip="Krokiye elle yerleştirilecek doğrulanmış kapı kimliği"/>
+     <TextBlock Text="Kapı Konumlandır düğmesine bastıktan sonra krokideki konumuna tıklayın. Koordinat kullanıcı tarafından belirlenir, video tahmini değildir." TextWrapping="Wrap" Foreground="#9CA3AF" Margin="0,0,0,9"/>
+     <Button Content="Mekân Grafiğini Önizle (SVG)" Click="PreviewGraph_Click" Margin="0,0,0,6"/>
+     <Button x:Name="MatchingButton" Content="Kare Eşleşmelerini Göster" Click="Matching_Click" Margin="0,0,0,8"/>
+     <TextBlock Text="ANALİZ" FontWeight="Bold" FontSize="16" Margin="0,22,0,8"/>
+     <TextBlock x:Name="AnalysisText" Text="Henüz analiz yapılmadı" TextWrapping="Wrap"/>
+     <TextBlock Text="KARE İŞARETLERİ (görüntü koordinatları)" FontWeight="Bold" FontSize="16" Margin="0,20,0,8"/>
+     <ListBox x:Name="AnnotationList" Height="130" Background="#111827" Foreground="White" SelectionChanged="AnnotationList_SelectionChanged" DisplayMemberPath="Display"/>
+     <TextBlock Text="İşaretler kroki koordinatı değildir; seçildiğinde videonun ilgili zamanına gidilir." TextWrapping="Wrap" Foreground="#9CA3AF" Margin="0,4,0,10"/>
+     <TextBlock Text="KROKİ MODU" FontWeight="Bold" FontSize="16" Margin="0,25,0,10"/>
+     <TextBlock x:Name="ModeText" Text="Duvar"/>
+     <TextBlock Text="Analiz yerel Python/OpenCV ile çalışır. Hareket verileri ölçüm veya otomatik kroki değildir." TextWrapping="Wrap" Foreground="#9CA3AF" Margin="0,25,0,0"/>
+    </StackPanel></ScrollViewer>
+   </Border>
+   <Grid Grid.Column="1">
+    <Grid.RowDefinitions><RowDefinition Height="2*"/><RowDefinition Height="3*"/></Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="#050A14" CornerRadius="10" Margin="0,0,0,10" ClipToBounds="True">
+     <Grid><MediaElement x:Name="VideoPlayer" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform" MediaFailed="VideoPlayer_MediaFailed"/><TextBlock Text="VİDEO ÖNİZLEME" Foreground="#93C5FD" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" IsHitTestVisible="False"/></Grid>
+    </Border>
+    <Border Grid.Row="1" Background="#F9FAFB" CornerRadius="10" ClipToBounds="True">
+    <Grid>
+     <Canvas x:Name="GraphCanvas" Background="#101827" Visibility="Collapsed" SizeChanged="GraphCanvas_SizeChanged"/>
+     <Canvas x:Name="SketchCanvas" Background="#F9FAFB" MouseLeftButtonDown="SketchCanvas_MouseLeftButtonDown" SizeChanged="SketchCanvas_SizeChanged"/>
+     <TextBlock Text="2B KROKİ" Foreground="#6B7280" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" IsHitTestVisible="False" FontWeight="Bold"/>
+    </Grid>
+    </Border>
+   </Grid>
+  </Grid>
+ </DockPanel>
+</Window>
